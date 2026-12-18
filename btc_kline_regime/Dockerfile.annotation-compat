@@ -1,0 +1,9 @@
+# Only the annotation reader changes. Keep the running Python dependencies,
+# CLI, scheduled sync, persisted labels and existing classification logic.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG GIT_SHA
+LABEL org.opencontainers.image.revision=${GIT_SHA}
+COPY src/btc_kline_regime/calculation/models.py /usr/local/lib/python3.12/site-packages/btc_kline_regime/calculation/models.py
+COPY src/btc_kline_regime/calculation/models.py /app/src/btc_kline_regime/calculation/models.py
+RUN python -B -c "from btc_kline_regime.calculation.models import FeatureSnapshot; assert {'range_mean_pct', 'range_window_low', 'range_window_high', 'range_mean_close', 'range_mean_window'} <= FeatureSnapshot.__dataclass_fields__.keys()"
